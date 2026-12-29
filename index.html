@@ -112,6 +112,9 @@ footer>p{background:light-dark(#f1f3f4,#1b1d22);border-top:1px solid var(--line)
 .act{display:flex;gap:4px;justify-content:flex-end}.act a,.act button{border:0;background:none;padding:0 8px;min-height:32px;display:inline-flex;align-items:center;font-size:14px;font-weight:500;color:var(--sub);text-decoration:none}.act a:hover,.act button:hover{text-decoration:underline}.act.bx{gap:8px}.act.bx>*{border:1.5px solid var(--sub);border-radius:8px;padding:0 14px;min-height:36px;font-size:15px;font-weight:600;color:var(--ink);background:var(--bg)}.act.bx .del{color:var(--red);border-color:var(--red)}
 .rd .body{line-height:1.75}.rs h2{font-size:18px;margin-bottom:6px}.rs section+section{margin-top:18px}.rs .defs{gap:9px;margin-top:0}.rs dt{font-size:16px}.rs dd{font-size:16px;line-height:1.55}.rs .org{gap:2px 12px}.rs .org dt{font-size:15px;line-height:1.65}.rs .q li{padding:7px 0;font-size:16px;line-height:1.5}
 @media(min-width:821px){.rd .two{grid-template-rows:auto 1fr}.rd .rh{grid-area:1/1}.rd .body{grid-area:2/1}.rd .rs{grid-area:1/2/3/3}.rdw header>*,.rdw .rd>*{max-width:1680px}.rd .two>*{align-self:start}.rd .ac .rs{padding-top:36px}.rd .act{position:absolute;top:0;right:-8px;z-index:1}.rd .act.bx{right:0}}
+.prof{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px}.prof p{color:var(--sub)}.prof>div{flex:1 1 220px}.av{width:64px;height:64px;border-radius:50%;background:var(--main);color:var(--on);display:grid;place-items:center;font-size:27px;font-weight:700}.tb{display:inline-block;vertical-align:3px;margin-left:4px;padding:1px 10px;border-radius:99px;background:var(--bg);color:var(--link);font-size:14px;font-weight:600}.prof dl{display:flex;gap:28px;text-align:center}.prof dt{font-size:14px;font-weight:500;color:var(--sub)}.prof dd{font-size:26px;font-weight:700;line-height:1.3}
+.my h2,.bs h2{font-size:21px}.my .head{margin-bottom:8px}.ml li{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}.ml .t{font-weight:600;font-size:18px;color:var(--ink);text-decoration:none}.ml .t:hover{text-decoration:underline}.ml .btn{flex:none}.dl li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.dl b{font-weight:500}
+.bs{margin-top:44px;padding-top:26px;border-top:1px solid var(--line)}.tier h2{font-size:18px}
 .adm{color:var(--link);margin-right:6px}
 dialog{border:2px solid var(--ink);border-radius:4px;background:var(--bg);color:var(--ink);padding:24px;width:min(400px,calc(100% - 32px))}dialog::backdrop{background:#000a}dialog form{display:grid;gap:12px}#pwe{color:var(--red)}</style></head><body>
 <header><nav aria-label="메뉴"><a class="logo" href="#home">경제소학회 뉴스스크랩</a><a href="#home">홈</a><a href="#scraps">스크랩</a><a href="#tags">핵심 용어</a><a href="#week">담당표</a><a href="#members" id="me">회원</a><a class="btn w" href="#write">스크랩 쓰기</a></nav></header>
@@ -234,7 +237,7 @@ function vWeek(){
     ${(l.length?l:[null]).map((p,i)=>`<input id="d${d}-${i}" class="${l.length>1?'sm':''}" data-day="${d}" data-i="${i}" list="names" value="${esc(who(p))}" placeholder="미정" aria-label="${WD[d-1]}요일 담당자 이름${l.length>1?' '+(i+1):''}" autocomplete="off">`).join('')}
     <div class="s">${done.length?done.map(s=>`<a href="#scrap-${esc(s.id)}">${esc(s.title)}</a>`).join(''):'<span class="meta">아직 올라온 글이 없어요</span>'}</div>
     <div class="row w"><button class="txt" data-act="one" data-d="${d}">${l.length?'다시 뽑기':'뽑기'}</button><button class="txt" data-act="writeday" data-d="${d}">글쓰기</button></div></div>`}).join('')}</div>
-  ${ms.length?`<div class="set"><span>이름을 눌러 바로 고칠 수 있어요. 여러 명은 쉼표로 적어요.</span><button class="ghost" data-act="copy">담당표 복사</button><span class="row w" role="group" aria-label="스크랩하는 요일">스크랩하는 요일 ${WD.map((x,i)=>`<button class="chip" data-act="use" data-d="${i+1}" aria-pressed="${use.includes(i+1)}">${x}</button>`).join('')}</span></div>`:`<div class="set"><span><a href="#members">회원</a> 메뉴에서 정회원이 생기면 랜덤으로 뽑을 수 있어요.</span></div>`}</div>`;
+  ${ms.length?`<div class="set"><button class="ghost" data-act="copy">담당표 복사</button><span class="row w" role="group" aria-label="스크랩하는 요일">스크랩하는 요일 ${WD.map((x,i)=>`<button class="chip" data-act="use" data-d="${i+1}" aria-pressed="${use.includes(i+1)}">${x}</button>`).join('')}</span></div>`:`<div class="set"><span><a href="#members">회원</a> 메뉴에서 정회원이 생기면 랜덤으로 뽑을 수 있어요.</span></div>`}</div>`;
 }
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 async function draw(){
@@ -303,8 +306,23 @@ function vJoin(){
   if(!gate())return'';
   const m=self(),box=h=>`<section class="join">${h}</section>`;
   if(!site.uid())return box(`<h2>로그인 / 회원가입</h2><p>Google 계정으로 로그인하고 이름만 적으면 준회원으로 가입돼요. 수락을 받으면 정회원이 돼요.</p><button class="main" data-act="login">Google 계정으로 시작하기</button><p class="hint">읽기만 할 때는 로그인하지 않아도 돼요. Google 계정 이름과 메일은 홈페이지에 나오지 않아요.</p>`);
-  if(m)return box(`<h2>${esc(m.name)} 님은 ${isFull(m)?'정회원':'준회원'}이에요</h2>${isFull(m)?'':'<p>수락을 받으면 정회원이 되고 담당 뽑기에도 들어가요.</p>'}<div class="row"><a class="btn main" href="#write">스크랩 쓰기</a><a class="btn" href="#member-${esc(m.id)}">내가 쓴 글 보기</a><button data-act="logout">로그아웃</button></div>${quit?`<div class="quit" role="group" aria-label="회원탈퇴 확인"><p><b>정말 탈퇴할까요?</b> 회원 목록에서 빠지고 로그아웃돼요. 쓴 글은 남으니, 지우고 싶은 글이 있으면 탈퇴하기 전에 먼저 지워 주세요.</p><div class="row"><button class="del" data-act="quityes">탈퇴하기</button><button data-act="quitno">취소</button></div></div>`:`<button class="txt" data-act="quit">회원탈퇴</button>`}`);
-  return box(`<h2>회원가입</h2><form id="joinf"><label for="joinn">이름을 적어 주세요</label><div class="add" style="margin-top:5px"><input id="joinn" autocomplete="name" maxlength="20" placeholder="예: 김가영"><button class="main">가입하기</button></div></form><p class="hint">준회원으로 가입돼요. 이 이름이 회원 목록과 글쓴이에 나와요. <button type="button" class="txt" data-act="logout">다른 계정으로 로그인</button></p>`);
+  if(m)return vMy(m);
+  return box(`<h2>회원가입</h2><form id="joinf"><label for="joinn">이름을 적어 주세요</label><div class="add" style="margin-top:5px"><input id="joinn" autocomplete="name" maxlength="20" placeholder="예: 김가영"><button class="main">가입하기</button></div></form><p class="hint">준회원으로 가입돼요. 이 이름이 글쓴이와 담당표에 나와요. <button type="button" class="txt" data-act="logout">다른 계정으로 로그인</button></p>`);
+}
+/* 나의 페이지 */
+function duties(m){
+  const r=[];for(const [w,v] of Object.entries(S.weeks))if(okDate(w))for(let d=1;d<8;d++)if(ppl(v['d'+d]).some(p=>p.m?p.m===m.id:p.n===m.name))r.push(iso(day(w,d-1)));
+  return r.sort();
+}
+function vMy(m){
+  const l=by(m),ds=duties(m),today=iso(new Date()),next=ds.filter(d=>d>=today),past=ds.filter(d=>d<today).reverse(),full=isFull(m);
+  const row=d=>{const p=l.find(s=>s.date===d);return`<li><b>${nice(d)}</b>${p?`<a href="#scrap-${esc(p.id)}">글 보기</a>`:`<span class="meta">${d===today?'오늘':d>today?'예정':'지난 담당'}</span>`}</li>`};
+  return`<section class="join prof"><span class="av" aria-hidden="true">${esc([...m.name][0]||'')}</span><div><h2>${esc(m.name)} 님 <span class="tb">${full?'정회원':'준회원'}</span></h2><p>${full?(next[0]?`다음 담당은 ${next[0]===today?'오늘':nice(next[0])}이에요.`:'지금은 정해진 담당이 없어요.'):'수락을 받으면 정회원이 되고 담당 뽑기에도 들어가요.'}</p></div>
+  <dl><div><dt>쓴 글</dt><dd>${l.length}</dd></div><div><dt>담당</dt><dd>${ds.length}</dd></div></dl></section>
+  <div class="two my"><section><div class="head"><h2>내가 쓴 글</h2></div>${l.length?`<ul class="ml">${l.map(s=>`<li><div><a class="t" href="#scrap-${esc(s.id)}">${esc(s.title)}</a><p class="meta">${s.field?`<b class="fld ${fc(s.field)}">${esc(s.field)}</b>`:''}${nice(s.date)}</p></div>${mine(s)?`<a class="btn" href="#edit-${esc(s.id)}" aria-label="${esc(s.title)} 고치기">고치기</a>`:''}</li>`).join('')}</ul>`:'<div class="empty"><p>아직 쓴 글이 없어요.</p></div>'}</section>
+  <div><section><h2>내 담당 날짜</h2>${ds.length?`<ul class="dl">${[...next.slice(0,5),...past.slice(0,5)].map(row).join('')}</ul>`:`<p class="meta">${full?'담당표에서 뽑히면 여기에 나와요.':'정회원이 되면 여기에 나와요.'}</p>`}</section>
+  <section><h2>내 정보</h2><label for="m-${esc(m.id)}">이름</label><div class="add" style="margin-top:5px"><input id="m-${esc(m.id)}" data-mem="${esc(m.id)}" value="${esc(m.name)}" autocomplete="off" maxlength="20"><button data-act="rename">저장</button></div><p class="hint" style="margin-top:8px">이름을 바꾸면 쓴 글에도 바뀐 이름이 나와요.</p>
+  <div class="row"><button data-act="logout">로그아웃</button>${quit?'':'<button class="txt" data-act="quit">회원탈퇴</button>'}</div>${quit?`<div class="quit" role="group" aria-label="회원탈퇴 확인" style="margin-top:14px"><p><b>정말 탈퇴할까요?</b> 회원에서 빠지고 로그아웃돼요. 쓴 글은 남으니, 지우고 싶은 글이 있으면 탈퇴하기 전에 먼저 지워 주세요.</p><div class="row"><button class="del" data-act="quityes">탈퇴하기</button><button data-act="quitno">취소</button></div></div>`:''}</section></div></div>`;
 }
 async function joinAs(name){
   if(!ready('members')||self())return;
@@ -323,18 +341,17 @@ function vDay(d){
 }
 function vMember(id){
   const ms=members(),m=ms.find(x=>x.id===id);
-  if(!m)return'<div class="band"><div class="empty"><p>이 회원을 찾을 수 없어요. 회원 목록에서 빠졌을 수 있어요.</p><a class="btn" href="#members">회원 목록</a></div></div>';
+  if(!m)return'<div class="band"><div class="empty"><p>이 회원을 찾을 수 없어요. 탈퇴했을 수 있어요.</p><a class="btn" href="#scraps">스크랩 보기</a></div></div>';
   const l=by(m);
-  return`<div class="band"><p style="margin-bottom:10px"><a href="#members">회원 목록</a></p><div class="head"><h1>${esc(m.name)} 님이 쓴 글</h1><span class="meta">모두 ${l.length}건</span></div>
-  <nav class="row" aria-label="다른 회원 글 보기" style="margin-bottom:22px">${ms.map(x=>`<a class="btn chip${x.id===id?' on':''}" href="#member-${esc(x.id)}"${x.id===id?' aria-current="page"':''}>${esc(x.name)}</a>`).join('')}</nav>
+  return`<div class="band"><p style="margin-bottom:10px"><a href="#scraps">스크랩</a></p><div class="head"><h1>${esc(m.name)} 님이 쓴 글</h1><span class="meta">모두 ${l.length}건</span></div>
   ${l.length?`<ul class="list">${l.map(item).join('')}</ul>`:'<div class="empty"><p>아직 쓴 글이 없어요.</p></div>'}</div>`;
 }
 function vMembers(){
   const ms=members(),duty={},u=gate()?site.uid():'',boss=!!u&&!!admins[u];
   for(const w of Object.values(S.weeks))for(const v of Object.values(w))for(const p of ppl(v))if(p.m)duty[p.m]=(duty[p.m]||0)+1;
-  const row=m=>{const mine=!!u&&m.uid===u;return`<li>${mine?`<input id="m-${esc(m.id)}" data-mem="${esc(m.id)}" value="${esc(m.name)}" aria-label="내 이름" autocomplete="off">`:`<b class="nm">${esc(m.name)}</b>`}<span class="meta">${isAdmin(m)?'<b class="adm">관리자</b> ':''}${isFull(m)?`담당 ${duty[m.id]||0}회 `:''}<a class="wr" href="#member-${esc(m.id)}" aria-label="${esc(m.name)} 님이 쓴 글 보기">글 ${by(m).length}건 보기</a></span><span class="row">${boss&&!isFull(m)?`<button class="main" data-act="accept" data-id="${esc(m.id)}" aria-label="${esc(m.name)} 님을 정회원으로 수락">정회원으로 수락</button>`:''}${boss&&!mine&&isFull(m)?`<button class="txt" data-act="${isAdmin(m)?'revoke':'grant'}" data-id="${esc(m.id)}" aria-label="${esc(m.name)} 님 ${isAdmin(m)?'관리자 권한 거두기':'관리자로 지정'}">${isAdmin(m)?'권한 거두기':'관리자로 지정'}</button>`:''}</span></li>`};
+  const row=m=>{const mine=!!u&&m.uid===u;return`<li><b class="nm">${esc(m.name)}</b><span class="meta">${isAdmin(m)?'<b class="adm">관리자</b> ':''}${isFull(m)?`담당 ${duty[m.id]||0}회 `:''}<a class="wr" href="#member-${esc(m.id)}" aria-label="${esc(m.name)} 님이 쓴 글 보기">글 ${by(m).length}건 보기</a></span><span class="row">${boss&&!isFull(m)?`<button class="main" data-act="accept" data-id="${esc(m.id)}" aria-label="${esc(m.name)} 님을 정회원으로 수락">정회원으로 수락</button>`:''}${boss&&!mine&&isFull(m)?`<button class="txt" data-act="${isAdmin(m)?'revoke':'grant'}" data-id="${esc(m.id)}" aria-label="${esc(m.name)} 님 ${isAdmin(m)?'관리자 권한 거두기':'관리자로 지정'}">${isAdmin(m)?'권한 거두기':'관리자로 지정'}</button>`:''}</span></li>`};
   const part=(h,l,empty)=>`<section><div class="head"><h2>${h}</h2><span class="meta">${l.length}명</span></div>${l.length?`<ul class="mem">${l.map(row).join('')}</ul>`:`<div class="empty"><p>${empty}</p></div>`}</section>`;
-  return`<div class="band"><div class="head"><h1>회원</h1></div>${vJoin()}<div class="two tier">${part('정회원',ms.filter(isFull),'아직 정회원이 없어요.')}${part('준회원',ms.filter(m=>!isFull(m)),'지금은 준회원이 없어요.')}</div></div>`;
+  return`<div class="band"><div class="head"><h1>${self()?'나의 페이지':'회원'}</h1></div>${vJoin()}${boss?`<div class="head bs"><h2>회원 관리</h2><span class="meta">관리자에게만 보여요</span></div><div class="two tier">${part('정회원',ms.filter(isFull),'아직 정회원이 없어요.')}${part('준회원',ms.filter(m=>!isFull(m)),'지금은 준회원이 없어요.')}</div>`:''}</div>`;
 }
 
 /* ---------- 쓰기 ---------- */
@@ -418,6 +435,7 @@ const tier=(c,b,on,msg)=>{
   save(()=>put(on),msg(m.name),()=>save(()=>put(!on),'되돌렸어요.'));
 };
 const acts={
+  rename:()=>{},
   accept:b=>tier('full',b,1,n=>`${n} 님을 정회원으로 수락했어요.`),
   grant:b=>tier('admin',b,1,n=>`${n} 님을 관리자로 지정했어요.`),
   revoke:b=>tier('admin',b,0,n=>`${n} 님의 관리자 권한을 거뒀어요.`),
@@ -442,7 +460,7 @@ const acts={
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)acts[b.dataset.act](b)});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='joinf')joinAs($('#joinn').value.replace(/\s+/g,' ').trim());if(e.target.id==='wf')submit()});
 document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;$('#list').innerHTML=listHtml()}else if(e.target.closest('#wf'))keep()});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){if(e.target.matches('.day input,.mem input'))e.target.blur();else if(e.target.matches('#wf input'))e.preventDefault()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){if(e.target.matches('.day input,[data-mem]'))e.target.blur();else if(e.target.matches('#wf input'))e.preventDefault()}});
 document.addEventListener('change',e=>{
   const t=e.target;if(t.id==='writer'){writer=t.value;$('#list').innerHTML=listHtml()}if(t.id==='kind'){kind=t.value;$('#list').innerHTML=listHtml()}
   if(t.dataset.day){const d=+t.dataset.day;if(!ready('weeks','members')){render();return}const l=ppl(S.weeks[week]?.['d'+d]),seen=new Set();at=l.findIndex(p=>who(p)===t.defaultValue);l.splice(at<0?l.length:at,at<0?0:1,...t.value.split(/[,、]/).map(x=>x.trim()).filter(Boolean).map(link));setDay(week,d,pack(l.filter(p=>!seen.has(who(p))&&seen.add(who(p)))),`${WD[d-1]}요일 담당자를 고쳤어요.`).then(()=>{const a=document.activeElement;if(route()==='week'&&a?.matches?.('[data-day]')&&a.value===a.defaultValue){const k=a.id;a.blur();render();$('#'+k)?.focus()}})}
@@ -478,7 +496,7 @@ hot?.ready?hot.ready(start):start(hot?.data??{});
 }
 </script><script>
 {
-const cur='f8ff3731a44a';
+const cur='4510d7cea0f2';
 const check=async()=>{try{
   if(document.hidden)return;
   const r=await fetch(location.pathname,{cache:'no-cache'});if(!r.ok)return;
