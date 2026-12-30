@@ -115,7 +115,7 @@ footer>p{background:light-dark(#f1f3f4,#1b1d22);border-top:1px solid var(--line)
 .prof{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px}.prof p{color:var(--sub)}.prof>div{flex:1 1 220px}.av{width:64px;height:64px;border-radius:50%;background:var(--main);color:var(--on);display:grid;place-items:center;font-size:27px;font-weight:700}.tb{display:inline-block;vertical-align:3px;margin-left:4px;padding:1px 10px;border-radius:99px;background:var(--bg);color:var(--link);font-size:14px;font-weight:600}.prof dl{display:flex;gap:28px;text-align:center}.prof dt{font-size:14px;font-weight:500;color:var(--sub)}.prof dd{font-size:26px;font-weight:700;line-height:1.3}
 .my h2,.bs h2{font-size:21px}.my .head{margin-bottom:8px}.ml li{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}.ml .t{font-weight:600;font-size:18px;color:var(--ink);text-decoration:none}.ml .t:hover{text-decoration:underline}.ml .btn{flex:none}.dl li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.dl b{font-weight:500}
 .bs{margin-top:44px;padding-top:26px;border-top:1px solid var(--line)}.tier h2{font-size:18px}
-.nl .t{font-size:20px}.nl li{padding:16px 0}.nl li:last-child{border-bottom:1px solid var(--line)}.nv .head{margin:8px 0;align-items:start}.nv h1{flex:1 1 280px;font-size:clamp(24px,3vw,34px);line-height:1.35}.nv .body{margin-top:22px;padding-top:22px;border-top:1px solid var(--line);padding-right:max(0px,100% - 860px);overflow-wrap:anywhere}
+.nl .t{font-size:20px}.nl li{padding:16px 0}.nl li:last-child{border-bottom:1px solid var(--line)}.nv .head{margin-block:8px;align-items:start}.nv h1{flex:1 1 280px;font-size:clamp(24px,3vw,34px);line-height:1.35}.nv .body{margin-top:22px;padding-top:22px;border-top:1px solid var(--line);overflow-wrap:anywhere}.nv .body>div{max-width:860px}
 #nf>div>*{max-width:860px}#nf>div>label{margin:20px 0 5px}#nf>div>.row{margin-top:20px}#nf fieldset{border:0;padding:0;margin:0}#nf legend{font-weight:600;font-size:15px;padding:0;margin-bottom:6px}.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.who label{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:12px 16px;cursor:pointer}.who label:has(:checked){border-color:var(--main);background:light-dark(#e8f0fe,#1d2738)}.who input{width:20px;height:20px;min-height:0;margin:0;flex:none;accent-color:var(--main)}.who b{display:block;font-size:17px}.who small{font-weight:400;color:var(--sub);font-size:14px}
 .adm{color:var(--link);margin-right:6px}
 dialog{border:2px solid var(--ink);border-radius:4px;background:var(--bg);color:var(--ink);padding:24px;width:min(400px,calc(100% - 32px))}dialog::backdrop{background:#000a}dialog form{display:grid;gap:12px}#pwe{color:var(--red)}</style></head><body>
@@ -286,7 +286,7 @@ const listHtml=()=>{const l=found();return l.length?`<ul class="list">${l.map(it
 const writers=()=>[...new Set(scraps().map(s=>who(s.author)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));
 const vScraps=()=>{const ws=writers();if(writer&&live.scraps&&!ws.includes(writer))writer='';return`<div class="band"><div class="head"><h1>스크랩</h1><span class="meta">모두 ${scraps().length}건</span></div>
   <div class="row" role="group" aria-label="분야">${['',...FIELDS].map(k=>`<button class="chip" data-act="field" data-k="${k}" aria-pressed="${k===field}">${k||'전체'}</button>`).join('')}</div>
-  <div class="row" style="margin:12px 0 22px"><input id="q" type="search" style="flex:1 1 220px;width:auto" placeholder="제목, 내용, 용어, 작성자로 찾기" aria-label="스크랩 찾기" value="${esc(q)}"><select id="writer" style="width:auto;max-width:100%" aria-label="작성자로 찾기"><option value="">모든 작성자</option>${ws.map(n=>`<option value="${esc(n)}"${n===writer?' selected':''}>${esc(n)}</option>`).join('')}</select><select id="kind" style="width:auto" aria-label="기관 종류로 거르기">${['',...KINDS].map(k=>`<option value="${k}"${k===kind?' selected':''}>${k||'모든 기관'}</option>`).join('')}</select></div><div id="list">${listHtml()}</div></div>`};
+  <div class="row" style="margin-block:12px 22px"><input id="q" type="search" style="flex:1 1 220px;width:auto" placeholder="제목, 내용, 용어, 작성자로 찾기" aria-label="스크랩 찾기" value="${esc(q)}"><select id="writer" style="width:auto;max-width:100%" aria-label="작성자로 찾기"><option value="">모든 작성자</option>${ws.map(n=>`<option value="${esc(n)}"${n===writer?' selected':''}>${esc(n)}</option>`).join('')}</select><select id="kind" style="width:auto" aria-label="기관 종류로 거르기">${['',...KINDS].map(k=>`<option value="${k}"${k===kind?' selected':''}>${k||'모든 기관'}</option>`).join('')}</select></div><div id="list">${listHtml()}</div></div>`};
 function marked(body,terms){
   const ks=[...new Set(terms.map(t=>String(t.t??'').replace(/^[#\s]+/,'').trim()).filter(Boolean))].sort((a,b)=>b.length-a.length);
   if(!ks.length)return esc(body);
@@ -369,7 +369,11 @@ const ndate=x=>x.at?nice(iso(new Date(x.at))):'',NCOL={all:'notices',full:'fulln
 const nbadge=x=>x.k==='full'||nfull()?`<b class="fld ${x.k==='full'?'k1':'k9'}">${NNAME[x.k]}</b>`:'';
 const nmeta=x=>nbadge(x)+[who(x.author),ndate(x)].filter(Boolean).map(esc).join(' · ');
 const nwait=()=>!nlive.all||fullUid&&!nlive.full;
-const linked=t=>String(t??'').split(/(https?:\/\/[^\s<>"']+)/).map((x,i)=>i%2?`<a href="${esc(x)}" target="_blank" rel="noopener noreferrer">${esc(x)}</a>`:esc(x)).join('');
+const linked=t=>String(t??'').split(/(https?:\/\/[^\s<>"']+)/).map((x,i)=>{
+  if(!(i%2))return esc(x);
+  /* 주소 뒤에 붙은 문장부호와 짝이 없는 닫는 괄호는 링크에서 뺌 */
+  let u=x,m;while((m=/[.,;:!?…。、·)\]}」』”’]$/.exec(u))&&!(m[0]===')'&&u.split('(').length>=u.split(')').length))u=u.slice(0,-1);
+  return`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>${esc(x.slice(u.length))}`}).join('');
 function vNotices(){
   const l=notices();
   return`<div class="band"><div class="head"><h1>공지</h1>${nfull()?'<a class="btn main" href="#notice-new">공지 쓰기</a>':''}</div>${l.length?`<ul class="ml nl">${l.map(x=>`<li><div><a class="t" href="#notice-${esc(x.id)}">${esc(x.title)}</a><p class="meta">${nmeta(x)}</p></div></li>`).join('')}</ul>`:`<div class="empty"><p>${nwait()?'불러오는 중이에요.':'아직 올라온 공지가 없어요.'}</p></div>`}</div>`;
@@ -377,7 +381,7 @@ function vNotices(){
 function vNotice(id){
   const x=notices().find(x=>x.id===id);
   if(!x)return`<div class="band"><div class="empty"><p>${nwait()?'불러오는 중이에요.':`이 공지를 찾을 수 없어요. 지워졌거나 정회원만 볼 수 있는 공지예요.`}</p><div class="row">${gate()&&!site.uid()?'<button class="main" data-act="login">Google로 로그인</button>':''}<a class="btn" href="#notices">공지 목록</a></div></div></div>`;
-  return`<article class="band nv"><p><a href="#notices">공지 목록</a></p><div class="head"><h1>${esc(x.title)}</h1>${ncan(x)?`<div class="act bx"><a href="#notice-edit-${esc(id)}">고치기</a><button class="del" data-act="ndel" data-id="${esc(id)}">지우기</button></div>`:''}</div><p class="meta">${nmeta(x)}</p><div class="body">${linked(x.body)}</div></article>`;
+  return`<article class="band nv"><p><a href="#notices">공지 목록</a></p><div class="head"><h1>${esc(x.title)}</h1>${ncan(x)?`<div class="act bx"><a href="#notice-edit-${esc(id)}">고치기</a><button class="del" data-act="ndel" data-id="${esc(id)}">지우기</button></div>`:''}</div><p class="meta">${nmeta(x)}</p><div class="body"><div>${linked(x.body)}</div></div></article>`;
 }
 function vNoticeForm(id){
   const x=id?notices().find(x=>x.id===id):null;if(id&&!x)return vNotice(id);
@@ -546,7 +550,7 @@ hot?.ready?hot.ready(start):start(hot?.data??{});
 }
 </script><script>
 {
-const cur='1e99d3678e8f';
+const cur='711c1bf651c4';
 const check=async()=>{try{
   if(document.hidden)return;
   const r=await fetch(location.pathname,{cache:'no-cache'});if(!r.ok)return;
