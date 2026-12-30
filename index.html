@@ -115,9 +115,11 @@ footer>p{background:light-dark(#f1f3f4,#1b1d22);border-top:1px solid var(--line)
 .prof{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px}.prof p{color:var(--sub)}.prof>div{flex:1 1 220px}.av{width:64px;height:64px;border-radius:50%;background:var(--main);color:var(--on);display:grid;place-items:center;font-size:27px;font-weight:700}.tb{display:inline-block;vertical-align:3px;margin-left:4px;padding:1px 10px;border-radius:99px;background:var(--bg);color:var(--link);font-size:14px;font-weight:600}.prof dl{display:flex;gap:28px;text-align:center}.prof dt{font-size:14px;font-weight:500;color:var(--sub)}.prof dd{font-size:26px;font-weight:700;line-height:1.3}
 .my h2,.bs h2{font-size:21px}.my .head{margin-bottom:8px}.ml li{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}.ml .t{font-weight:600;font-size:18px;color:var(--ink);text-decoration:none}.ml .t:hover{text-decoration:underline}.ml .btn{flex:none}.dl li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.dl b{font-weight:500}
 .bs{margin-top:44px;padding-top:26px;border-top:1px solid var(--line)}.tier h2{font-size:18px}
+.nl .t{font-size:20px}.nl li{padding:16px 0}.nl li:last-child{border-bottom:1px solid var(--line)}.nv .head{margin:8px 0;align-items:start}.nv h1{flex:1 1 280px;font-size:clamp(24px,3vw,34px);line-height:1.35}.nv .body{margin-top:22px;padding-top:22px;border-top:1px solid var(--line);padding-right:max(0px,100% - 860px);overflow-wrap:anywhere}
+#nf>div>*{max-width:860px}#nf>div>label{margin:20px 0 5px}#nf>div>.row{margin-top:20px}#nf fieldset{border:0;padding:0;margin:0}#nf legend{font-weight:600;font-size:15px;padding:0;margin-bottom:6px}.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.who label{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:12px 16px;cursor:pointer}.who label:has(:checked){border-color:var(--main);background:light-dark(#e8f0fe,#1d2738)}.who input{width:20px;height:20px;min-height:0;margin:0;flex:none;accent-color:var(--main)}.who b{display:block;font-size:17px}.who small{font-weight:400;color:var(--sub);font-size:14px}
 .adm{color:var(--link);margin-right:6px}
 dialog{border:2px solid var(--ink);border-radius:4px;background:var(--bg);color:var(--ink);padding:24px;width:min(400px,calc(100% - 32px))}dialog::backdrop{background:#000a}dialog form{display:grid;gap:12px}#pwe{color:var(--red)}</style></head><body>
-<header><nav aria-label="메뉴"><a class="logo" href="#home">경제소학회 뉴스스크랩</a><a href="#home">홈</a><a href="#scraps">스크랩</a><a href="#tags">핵심 용어</a><a href="#week">담당표</a><a href="#members" id="me">회원</a><a class="btn w" href="#write">스크랩 쓰기</a></nav></header>
+<header><nav aria-label="메뉴"><a class="logo" href="#home">경제소학회 뉴스스크랩</a><a href="#home">홈</a><a href="#scraps">스크랩</a><a href="#tags">핵심 용어</a><a href="#week">담당표</a><a href="#notices">공지</a><a href="#members" id="me">회원</a><a class="btn w" href="#write">스크랩 쓰기</a></nav></header>
 <div id="note" role="status" hidden></div>
 <main id="view"><div class="band"><p>불러오는 중이에요.</p></div></main>
 <footer id="foot"></footer>
@@ -183,7 +185,15 @@ function watchAdmin(){
   if(!db||!gate()||stopAdmin||!site.uid())return;
   stopAdmin=db.collection('admin').onSnapshot(s=>{admins=Object.fromEntries(s.docs.map(d=>[d.id,1]));render()},()=>{stopAdmin=null;if(Object.keys(admins).length){admins={};render()}});
 }
-function resetAdmin(){stopAdmin?.();stopAdmin=null;admins={};watchAdmin()}
+function resetAdmin(){stopAdmin?.();stopAdmin=null;admins={};watchAdmin();watchFull()}
+/* 공지: 전체 공개는 notices, 정회원만은 fullnotices(정회원 계정만 읽을 수 있음) */
+const N={all:{},full:{}},nlive={};let stopFull=null,fullUid='';
+const nget=(c,k)=>db.collection(c).onSnapshot(s=>{N[k]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));nlive[k]=true;if(route().startsWith('notice'))render()},()=>{N[k]={};nlive[k]=true;if(k==='full'){stopFull=null;fullUid=''}if(route().startsWith('notice'))render()});
+function watchFull(){
+  const m=self(),u=db&&gate()&&m&&S.full[m.uid]?m.uid:'';if(u===fullUid)return;
+  stopFull?.();stopFull=null;N.full={};nlive.full=false;fullUid=u;if(u)stopFull=nget('fullnotices','full');
+}
+const notices=()=>['all','full'].flatMap(k=>Object.entries(N[k]).map(([id,x])=>({id,k,...x}))).sort((a,b)=>(b.at||0)-(a.at||0)),boss=()=>isAdmin(self()),nfull=()=>{const m=self();return!!m&&gate()&&isFull(m)},ncan=x=>nfull()&&x.uid===site.uid()||boss();
 const link=n=>{n=n.trim();const m=members().find(x=>x.name===n);return{n,m:m?m.id:''}};
 const scraps=()=>Object.entries(S.scraps).map(([id,s])=>({id,...s})).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.at||0)-(a.at||0));
 const useDays=()=>{const d=arr(S.config.main?.days);return d.length?d:[1,2,3,4,5]};
@@ -354,6 +364,43 @@ function vMembers(){
   return`<div class="band"><div class="head"><h1>${self()?'나의 페이지':'회원'}</h1></div>${vJoin()}${boss?`<div class="head bs"><h2>회원 관리</h2><span class="meta">관리자에게만 보여요</span></div><div class="two tier">${part('정회원',ms.filter(isFull),'아직 정회원이 없어요.')}${part('준회원',ms.filter(m=>!isFull(m)),'지금은 준회원이 없어요.')}</div>`:''}</div>`;
 }
 
+/* ---------- 공지 ---------- */
+const ndate=x=>x.at?nice(iso(new Date(x.at))):'',NCOL={all:'notices',full:'fullnotices'},NNAME={all:'전체 공개',full:'정회원만'};
+const nbadge=x=>x.k==='full'||nfull()?`<b class="fld ${x.k==='full'?'k1':'k9'}">${NNAME[x.k]}</b>`:'';
+const nmeta=x=>nbadge(x)+[who(x.author),ndate(x)].filter(Boolean).map(esc).join(' · ');
+const nwait=()=>!nlive.all||fullUid&&!nlive.full;
+const linked=t=>String(t??'').split(/(https?:\/\/[^\s<>"']+)/).map((x,i)=>i%2?`<a href="${esc(x)}" target="_blank" rel="noopener noreferrer">${esc(x)}</a>`:esc(x)).join('');
+function vNotices(){
+  const l=notices();
+  return`<div class="band"><div class="head"><h1>공지</h1>${nfull()?'<a class="btn main" href="#notice-new">공지 쓰기</a>':''}</div>${l.length?`<ul class="ml nl">${l.map(x=>`<li><div><a class="t" href="#notice-${esc(x.id)}">${esc(x.title)}</a><p class="meta">${nmeta(x)}</p></div></li>`).join('')}</ul>`:`<div class="empty"><p>${nwait()?'불러오는 중이에요.':'아직 올라온 공지가 없어요.'}</p></div>`}</div>`;
+}
+function vNotice(id){
+  const x=notices().find(x=>x.id===id);
+  if(!x)return`<div class="band"><div class="empty"><p>${nwait()?'불러오는 중이에요.':`이 공지를 찾을 수 없어요. 지워졌거나 정회원만 볼 수 있는 공지예요.`}</p><div class="row">${gate()&&!site.uid()?'<button class="main" data-act="login">Google로 로그인</button>':''}<a class="btn" href="#notices">공지 목록</a></div></div></div>`;
+  return`<article class="band nv"><p><a href="#notices">공지 목록</a></p><div class="head"><h1>${esc(x.title)}</h1>${ncan(x)?`<div class="act bx"><a href="#notice-edit-${esc(id)}">고치기</a><button class="del" data-act="ndel" data-id="${esc(id)}">지우기</button></div>`:''}</div><p class="meta">${nmeta(x)}</p><div class="body">${linked(x.body)}</div></article>`;
+}
+function vNoticeForm(id){
+  const x=id?notices().find(x=>x.id===id):null;if(id&&!x)return vNotice(id);
+  if(id?!ncan(x):!nfull())return`<div class="band"><div class="empty"><p>${id?'올린 사람만 고칠 수 있어요.':'공지는 정회원만 올릴 수 있어요.'}</p><div class="row">${gate()&&!site.uid()?'<button class="main" data-act="login">Google로 로그인</button>':''}<a class="btn" href="#notices">공지 목록</a></div></div></div>`;
+  const f=recall('ndraft-'+id)||x||{};
+  return`<form id="nf" class="band" data-id="${esc(id)}" novalidate><div><div class="head"><h1>${id?'공지 고치기':'공지 쓰기'}</h1></div>
+  <fieldset><legend>누가 볼 수 있나요?</legend><div class="who">${['all','full'].map(k=>`<label><input type="radio" name="nk" value="${k}"${f.k===k?' checked':''}><span><b>${NNAME[k]}</b><small>${k==='all'?'로그인하지 않은 사람도 볼 수 있어요':'로그인한 정회원에게만 보여요'}</small></span></label>`).join('')}</div></fieldset>
+  <label for="n-title">제목</label><input id="n-title" maxlength="200" autocomplete="off" value="${esc(f.title)}">
+  <label for="n-body">내용</label><textarea id="n-body" rows="12">${esc(f.body)}</textarea>
+  <div class="row"><button class="main" id="nsend">${id?'고친 내용 저장':'공지 올리기'}</button><button type="button" data-act="ncancel">취소</button></div></div></form>`;
+}
+const ncollect=()=>({k:$('#nf [name=nk]:checked')?.value||'',title:$('#n-title').value,body:$('#n-body').value});
+async function nsubmit(){
+  const old=$('#nf').dataset.id,f=ncollect(),title=f.title.trim(),body=f.body.trim(),btn=$('#nsend');
+  if(!f.k){toast('누가 볼 수 있는지 골라 주세요.');$('#nf [name=nk]').focus();return}
+  if(!title||!body){toast(title?'내용을 적어 주세요.':'제목을 적어 주세요.');$(title?'#n-body':'#n-title').focus();return}
+  const x=old?notices().find(x=>x.id===old):null;if(old&&!x){toast('이 공지는 이미 지워졌어요.');return}
+  const id=old||uid(),i=self(),doc={title,body,author:x?copy(x.author):{n:i.name,m:i.id},uid:x?x.uid:site.uid(),at:x?.at||Date.now(),up:x?Date.now():0};btn.disabled=true;
+  const ok=await save(()=>{const b=db.batch();b.set(db.doc(NCOL[f.k]+'/'+id),doc);if(x&&x.k!==f.k)b.delete(db.doc(NCOL[x.k]+'/'+id));return b.commit()},old?'고친 내용을 저장했어요.':f.k==='full'?'정회원 공지를 올렸어요.':'공지를 올렸어요.');
+  btn.disabled=false;if(!ok)return;
+  store('ndraft-'+old);if(x)delete N[x.k][id];N[f.k]={...N[f.k],[id]:doc};location.hash='notice-'+id;
+}
+
 /* ---------- 쓰기 ---------- */
 const store=(k,v)=>{try{v===undefined?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const recall=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
@@ -409,12 +456,12 @@ const route=()=>location.hash.slice(1)||'home';
 let shownRoute='';
 function render(){
   const r=route(),isForm=r==='write'||r.startsWith('edit-'),v=$('#view');
-  if(isForm&&r===shownRoute&&$('#wf'))return;
+  if(isForm&&r===shownRoute&&$('#wf')||r===shownRoute&&$('#nf'))return;
   if(r===shownRoute&&(rolling||(v.contains(document.activeElement)&&document.activeElement.matches('input')))){dirty=true;return}
-  dirty=false;const fresh=r!==shownRoute;if(fresh){quit=false;if(r==='members')watchAdmin()}shownRoute=r;if(!isForm)form=null;
-  $$('header nav a:not(.logo):not(.btn)').forEach(a=>{const on=a.hash==='#'+(r.startsWith('scrap')||r.startsWith('day-')?'scraps':r.startsWith('member')||r==='join'?'members':r);a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+  dirty=false;const fresh=r!==shownRoute;if(fresh){quit=false;if(r==='members'||r.startsWith('notice'))watchAdmin()}shownRoute=r;if(!isForm)form=null;
+  $$('header nav a:not(.logo):not(.btn)').forEach(a=>{const on=a.hash==='#'+(r.startsWith('scrap')||r.startsWith('day-')?'scraps':r.startsWith('member')||r==='join'?'members':r.startsWith('notice')?'notices':r);a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   if(state==='load'&&!isForm&&r!=='week')v.innerHTML='<div class="band"><p>불러오는 중이에요.</p></div>';
-  else v.innerHTML=r==='write'?openForm(''):r.startsWith('edit-')?openForm(r.slice(5)):r.startsWith('scrap-')?vScrap(r.slice(6)):r==='scraps'?vScraps():r==='tags'?vTags():r==='members'||r==='join'?vMembers():r.startsWith('member-')?vMember(r.slice(7)):r.startsWith('day-')?vDay(r.slice(4)):r==='week'?vWeek():vHome();
+  else v.innerHTML=r==='write'?openForm(''):r.startsWith('edit-')?openForm(r.slice(5)):r.startsWith('scrap-')?vScrap(r.slice(6)):r==='scraps'?vScraps():r==='tags'?vTags():r==='members'||r==='join'?vMembers():r.startsWith('member-')?vMember(r.slice(7)):r.startsWith('day-')?vDay(r.slice(4)):r==='week'?vWeek():r==='notices'?vNotices():r==='notice-new'?vNoticeForm(''):r.startsWith('notice-edit-')?vNoticeForm(r.slice(12)):r.startsWith('notice-')?vNotice(r.slice(7)):vHome();
   fit();if(fresh)scrollTo(0,0);
 }
 /* 읽는 화면: 창 높이에 맞는 가장 큰 배율로 채우기 */
@@ -435,6 +482,8 @@ const tier=(c,b,on,msg)=>{
   save(()=>put(on),msg(m.name),()=>save(()=>put(!on),'되돌렸어요.'));
 };
 const acts={
+  ncancel:()=>{const id=$('#nf').dataset.id;store('ndraft-'+id);location.hash=id?'notice-'+id:'notices'},
+  ndel:b=>{const x=notices().find(x=>x.id===b.dataset.id);if(!x)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='정말 지울까요? 한 번 더 누르기';return}const {id,k,...d}=x,ref=db.doc(NCOL[k]+'/'+id);save(()=>ref.delete(),'공지를 지웠어요.',d.uid===site.uid()?()=>save(()=>ref.set(d),'되돌렸어요.'):undefined).then(ok=>{if(ok)location.hash='notices'})},
   rename:()=>{},
   accept:b=>tier('full',b,1,n=>`${n} 님을 정회원으로 수락했어요.`),
   grant:b=>tier('admin',b,1,n=>`${n} 님을 관리자로 지정했어요.`),
@@ -458,8 +507,8 @@ const acts={
   quityes:async()=>{const m=self();if(!m)return;if(isAdmin(m)&&Object.keys(admins).length<2){quit=false;render();toast('관리자가 한 명뿐이라 탈퇴할 수 없어요.');return}if(!await save(()=>{const x=db.batch();x.delete(db.doc('members/'+m.id));if(isFull(m))x.delete(db.doc('full/'+m.uid));if(isAdmin(m))x.delete(db.doc('admin/'+m.uid));return x.commit()},'탈퇴했어요. 그동안 고마웠어요.'))return;quit=false;back='';await site.logout();render()},
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)acts[b.dataset.act](b)});
-document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='joinf')joinAs($('#joinn').value.replace(/\s+/g,' ').trim());if(e.target.id==='wf')submit()});
-document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;$('#list').innerHTML=listHtml()}else if(e.target.closest('#wf'))keep()});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='joinf')joinAs($('#joinn').value.replace(/\s+/g,' ').trim());if(e.target.id==='wf')submit();if(e.target.id==='nf')nsubmit()});
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;$('#list').innerHTML=listHtml()}else if(e.target.closest('#wf'))keep();else if(e.target.closest('#nf'))store('ndraft-'+$('#nf').dataset.id,ncollect())});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){if(e.target.matches('.day input,[data-mem]'))e.target.blur();else if(e.target.matches('#wf input'))e.preventDefault()}});
 document.addEventListener('change',e=>{
   const t=e.target;if(t.id==='writer'){writer=t.value;$('#list').innerHTML=listHtml()}if(t.id==='kind'){kind=t.value;$('#list').innerHTML=listHtml()}
@@ -480,10 +529,11 @@ async function start(d){
   claude.use('user').then(async u=>{if(u&&await u.can('data.write')===false){document.body.classList.add('ro');document.head.insertAdjacentHTML('beforeend','<style>.day input,.mem input{pointer-events:none}</style>');note('지금은 읽기만 할 수 있어요. 글을 쓰려면 홈페이지 주인에게 편집 권한을 받아 주세요.')}}).catch(()=>{});
   db=await claude.use('db').catch(()=>null);
   if(!db){clearTimeout(timer);state='off';note(window.site?.offMsg||'저장된 내용을 보려면 Claude에 로그인한 뒤 다시 열어 주세요.');render();return}
-  watchAdmin();
+  watchAdmin();nget('notices','all');
   for(const c of Object.keys(S))db.collection(c).onSnapshot(s=>{
     S[c]=Object.fromEntries(s.docs.map(x=>[x.id,x.data()]));
     if(!s.metadata.fromCache)live[c]=true;
+    if(c==='members'||c==='full')watchFull();
     if(c==='members'){$('#names').innerHTML=members().map(m=>`<option value="${esc(m.name)}">`).join('')}
     if(state==='load'&&Object.keys(S).every(x=>live[x])){state='on';clearTimeout(timer);if(/불러오지/.test($('#note').textContent))note('')}
     if(c==='members'&&gate()&&$('#wf')){$('#send').textContent=sendText(form?.id);$('#f-me').innerHTML=meText(form?.id)}
@@ -496,12 +546,12 @@ hot?.ready?hot.ready(start):start(hot?.data??{});
 }
 </script><script>
 {
-const cur='4510d7cea0f2';
+const cur='1e99d3678e8f';
 const check=async()=>{try{
   if(document.hidden)return;
   const r=await fetch(location.pathname,{cache:'no-cache'});if(!r.ok)return;
   const v=/const cur='([0-9a-f]{12})'/.exec(await r.text())?.[1];
-  if(!v||v===cur||document.querySelector('#wf')||document.activeElement?.matches('input,textarea,select')||sessionStorage.getItem('up')===v)return;
+  if(!v||v===cur||document.querySelector('#wf,#nf')||document.activeElement?.matches('input,textarea,select')||sessionStorage.getItem('up')===v)return;
   sessionStorage.setItem('up',v);location.reload();
 }catch{}};
 document.addEventListener('visibilitychange',check);check();setInterval(check,300000);
