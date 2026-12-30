@@ -117,7 +117,7 @@ footer>p{background:light-dark(#f1f3f4,#1b1d22);border-top:1px solid var(--line)
 .bs{margin-top:44px;padding-top:26px;border-top:1px solid var(--line)}.tier h2{font-size:18px}
 .nl .t{font-size:20px}.nl li{padding:16px 0}.nl li:last-child{border-bottom:1px solid var(--line)}.nv .head{margin-block:8px;align-items:start}.nv h1{flex:1 1 280px;font-size:clamp(24px,3vw,34px);line-height:1.35}.nv .body{margin-top:22px;padding-top:22px;border-top:1px solid var(--line);overflow-wrap:anywhere}.nv .body>div{max-width:860px}
 #nf>div>*{max-width:860px}#nf>div>label{margin:20px 0 5px}#nf>div>.row{margin-top:20px}#nf fieldset{border:0;padding:0;margin:0}#nf legend{font-weight:600;font-size:15px;padding:0;margin-bottom:6px}.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.who label{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:12px 16px;cursor:pointer}.who label:has(:checked){border-color:var(--main);background:light-dark(#e8f0fe,#1d2738)}.who input{width:20px;height:20px;min-height:0;margin:0;flex:none;accent-color:var(--main)}.who b{display:block;font-size:17px}.who small{font-weight:400;color:var(--sub);font-size:14px}
-.adm{color:var(--link);margin-right:6px}
+.must{font:600 12px/1 var(--f);color:var(--red);margin-left:6px;letter-spacing:0;vertical-align:1px}.adm{color:var(--link);margin-right:6px}
 dialog{border:2px solid var(--ink);border-radius:4px;background:var(--bg);color:var(--ink);padding:24px;width:min(400px,calc(100% - 32px))}dialog::backdrop{background:#000a}dialog form{display:grid;gap:12px}#pwe{color:var(--red)}</style></head><body>
 <header><nav aria-label="메뉴"><a class="logo" href="#home">경제소학회 뉴스스크랩</a><a href="#home">홈</a><a href="#scraps">스크랩</a><a href="#tags">핵심 용어</a><a href="#week">담당표</a><a href="#notices">공지</a><a href="#members" id="me">회원</a><a class="btn w" href="#write">스크랩 쓰기</a></nav></header>
 <div id="note" role="status" hidden></div>
@@ -423,14 +423,14 @@ function openForm(id){
   const base=s?{...copy(s),author:who(s.author)}:{date:iso(new Date()),...preset};
   const saved=drafts[id]||recall('draft-'+id),f=saved?{...saved,...(id?{}:preset)}:base;
   form={id};preset={};
-  const sec=(k,h,hint,add)=>`<section><h2>${h}</h2><p class="hint">${hint}</p><div id="${k}">${(arr(f[k]).length?f[k]:[blank[k]]).map(rows[k]).join('')}</div><button type="button" data-act="add" data-k="${k}">${add}</button></section>`;
+  const sec=(k,h,hint,add)=>`<section><h2>${h}${k==='terms'?'':'<i class="must">필수</i>'}</h2><p class="hint">${hint}</p><div id="${k}">${(arr(f[k]).length?f[k]:[blank[k]]).map(rows[k]).join('')}</div><button type="button" data-act="add" data-k="${k}">${add}</button></section>`;
   return`<form id="wf" class="band" novalidate><div class="two"><div>
-  <label for="f-title" class="lab">뉴스 제목</label><textarea id="f-title" rows="1" placeholder="기사 제목을 적어 주세요">${esc(f.title)}</textarea>
-  <label for="f-body" class="lab" style="margin-top:24px">스크랩 내용</label><textarea id="f-body" rows="12" style="margin-top:5px" placeholder="기사 내용과 내 생각을 정리해 주세요">${esc(f.body)}</textarea>
+  <label for="f-title" class="lab">뉴스 제목<i class="must">필수</i></label><textarea id="f-title" rows="1" placeholder="기사 제목을 적어 주세요">${esc(f.title)}</textarea>
+  <label for="f-body" class="lab" style="margin-top:24px">스크랩 내용<i class="must">필수</i></label><textarea id="f-body" rows="12" style="margin-top:5px" placeholder="기사 내용과 내 생각을 정리해 주세요">${esc(f.body)}</textarea>
   ${sec('terms','핵심 용어','적은 용어는 자동으로 해시태그가 돼요.','용어 추가')}
   ${sec('orgs','관련 기관','기업, 공기업, 공공기관 중에서 골라 적어 주세요.','기관 추가')}
   ${sec('topics','토론 주제','기사를 읽고 나눌 만한 질문을 적어 주세요.','주제 추가')}</div>
-  <div class="side"><h2>작성 정보</h2><label>분야<select id="f-field"><option value="">분야를 골라 주세요</option>${FIELDS.map(k=>`<option${k===f.field?' selected':''}>${k}</option>`).join('')}</select></label>${gate()?`<div class="lab">쓴 사람<p id="f-me">${meText(id)}</p></div>`:`<label>쓴 사람<input id="f-author" list="names" autocomplete="off" value="${esc(f.author)}"></label>`}<label>스크랩 날짜<input id="f-date" type="date" value="${esc(f.date)}"></label><label>언론사<input id="f-source" value="${esc(f.source)}"></label><label>기사 링크<input id="f-url" type="url" inputmode="url" placeholder="https://" value="${esc(f.url)}"></label>
+  <div class="side"><h2>작성 정보</h2><label>분야<i class="must">필수</i><select id="f-field"><option value="">분야를 골라 주세요</option>${FIELDS.map(k=>`<option${k===f.field?' selected':''}>${k}</option>`).join('')}</select></label>${gate()?`<div class="lab">쓴 사람<p id="f-me">${meText(id)}</p></div>`:`<label>쓴 사람<input id="f-author" list="names" autocomplete="off" value="${esc(f.author)}"></label>`}<label>스크랩 날짜<input id="f-date" type="date" value="${esc(f.date)}"></label><label>언론사<i class="must">필수</i><input id="f-source" value="${esc(f.source)}"></label><label>기사 링크<i class="must">필수</i><input id="f-url" type="url" inputmode="url" placeholder="https://" value="${esc(f.url)}"></label>
   <p id="err" role="alert" style="color:var(--red)" hidden></p><button class="main" id="send">${sendText(id)}</button><button type="button" data-act="drop">${id?'고치지 않고 나가기':'쓰던 글 비우기'}</button><p class="hint">쓰던 글은 이 기기에 임시로 남아 있어요.</p><p class="hint" id="acct">${acct()}</p></div></div></form>`;
 }
 const collect=()=>({field:$('#f-field').value,title:$('#f-title').value,body:$('#f-body').value,author:$('#f-author')?.value||'',date:$('#f-date').value,source:$('#f-source').value,url:$('#f-url').value,
@@ -438,12 +438,18 @@ const collect=()=>({field:$('#f-field').value,title:$('#f-title').value,body:$('
 function keep(){if(form&&$('#wf')){drafts[form.id]=collect();store('draft-'+form.id,drafts[form.id])}}
 function forget(id){delete drafts[id];store('draft-'+id)}
 async function submit(){
-  const f=collect(),id=form.id,err=$('#err'),bad=(m,el)=>{err.textContent=m;err.hidden=false;$(el).focus()};
+  const f=collect(),id=form.id,err=$('#err'),bad=(m,el)=>{err.textContent=m;err.hidden=false;toast(m);$(el)?.focus()};
   if(!f.title.trim())return bad('뉴스 제목을 적어 주세요.','#f-title');
   if(!f.body.trim())return bad('스크랩 내용을 적어 주세요.','#f-body');
+  if(!f.orgs.some(o=>o.n.trim()))return bad('관련 기관을 하나 이상 적어 주세요.',$('#orgs .b')?'#orgs .b':'[data-act=add][data-k=orgs]');
+  if(!f.topics.some(t=>t.trim()))return bad('토론 주제를 하나 이상 적어 주세요.',$('#topics .a')?'#topics .a':'[data-act=add][data-k=topics]');
   if(!f.field)return bad('분야를 골라 주세요.','#f-field');
   if(!gate()&&!f.author.trim())return bad('쓴 사람을 적어 주세요.','#f-author');
   if(!okDate(f.date))return bad('스크랩 날짜를 골라 주세요.','#f-date');
+  if(!f.source.trim())return bad('언론사를 적어 주세요.','#f-source');
+  f.url=f.url.trim();if(f.url&&!/^[a-z][a-z0-9+.-]*:/i.test(f.url))f.url='https://'+f.url;
+  if(!f.url)return bad('기사 링크를 넣어 주세요.','#f-url');
+  if(!/^https?:\/\/[^\s\/.]+\.[^\s]+$/i.test(f.url))return bad('기사 링크가 올바르지 않아요. 기사 주소를 그대로 붙여 넣어 주세요.','#f-url');
   if(!ready('scraps','members'))return;
   if(gate()&&!site.uid()){const m=await site.login();if(m){err.textContent=m;err.hidden=false;return}}
   if(gate()&&!id&&!self()){keep();back='write';toast('이름을 정하면 쓰던 글로 돌아가요.');location.hash='members';return}
@@ -550,7 +556,7 @@ hot?.ready?hot.ready(start):start(hot?.data??{});
 }
 </script><script>
 {
-const cur='711c1bf651c4';
+const cur='f8ad4ff65fab';
 const check=async()=>{try{
   if(document.hidden)return;
   const r=await fetch(location.pathname,{cache:'no-cache'});if(!r.ok)return;
